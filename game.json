@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Hex",
+  "description": "Play Hex, the classic connection board game, against a Monte Carlo CPU on 7×7, 9×9 or 11×11 boards. Free strategy game in your browser.",
+  "about": "Hex is a beautifully simple strategy game invented in the 1940s and loved by mathematicians ever since. The board is a rhombus of hexagonal cells carved into a wooden plank, with red edges at the top and bottom and blue edges on the left and right. Players take turns placing a glass stone in any empty cell.\n\nRed wins by building an unbroken chain of stones from the top edge to the bottom edge, and Blue by joining left and right. Because of the hexagonal grid, one player must always succeed, so a game of Hex can never end in a draw. Blocking your opponent and connecting your own sides turn out to be the same thing.\n\nThe CPU opponent plays out thousands of random games in its head before every move and picks the cells that win most often. Choose a small board for quick tactical games or the classic eleven by eleven tournament board, and play first as Red or second as Blue.",
+  "howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the top and bottom edges, Blue the left and right edges. The first player to complete an unbroken chain between their two sides wins.",
+  "controls": [
+    {
+      "input": "Tap a cell",
+      "action": "Place a stone"
+    },
+    {
+      "input": "Arrow keys + Enter",
+      "action": "Choose and place with the keyboard"
+    },
+    {
+      "input": "Undo button",
+      "action": "Take back your last move"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Start near the centre: it reaches every edge.",
+    "Two stones with two shared empty neighbours (a bridge) cannot be cut.",
+    "Blocking from a distance works better than placing stones right next to the opponent.",
+    "Playing first is a big advantage, so try Blue for an extra challenge."
+  ],
+  "faq": [
+    {
+      "question": "Is Hex free to play?",
+      "answer": "Yes. Hex is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "Can a game of Hex end in a draw?",
+      "answer": "No. When the board is full, exactly one player will have connected their two sides, so there is always a winner."
+    },
+    {
+      "question": "How does the CPU decide its moves?",
+      "answer": "It simulates thousands of random games from the current position and plays the cell that leads to victory most often."
+    }
+  ],
+  "category": "Board",
+  "tags": [
+    "hex",
+    "connection game",
+    "strategy",
+    "board game",
+    "abstract"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

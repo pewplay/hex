@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hex</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #2a1d14; --accent: #e0533d; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Hex game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the top and bottom edges, Blue the left and right edges. The first player to complete an unbroken chain between their two sides wins.", "controls": [{"input": "Tap a cell", "action": "Place a stone"}, {"input": "Arrow keys + Enter", "action": "Choose and place with the keyboard"}, {"input": "Undo button", "action": "Take back your last move"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Start near the centre: it reaches every edge.", "Two stones with two shared empty neighbours (a bridge) cannot be cut.", "Blocking from a distance works better than placing stones right next to the opponent.", "Playing first is a big advantage, so try Blue for an extra challenge."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
