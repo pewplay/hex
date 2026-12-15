@@ -1,36 +1,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a1d14">
   <title>Hex</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #2a1d14; --accent: #e0533d; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Hex game area"></canvas>
+  <!-- Original PewPlay mark: a rhombus of hex cells with red and blue stones, drawn as SVG. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-hex" viewBox="0 0 100 100">
+        <rect x="2" y="2" width="96" height="96" rx="16" fill="#8a5a2e"/>
+        <path d="M14 14h72M14 86h72" stroke="#c8332a" stroke-width="7" stroke-linecap="round"/>
+        <path d="M14 14 30 86M86 14 70 86" stroke="#2a62c8" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 6"/>
+        <g fill="#d8a870" stroke="#7a4a1e" stroke-width="1.6">
+          <polygon points="50,26 60,32 60,44 50,50 40,44 40,32"/>
+          <polygon points="32,42 42,48 42,60 32,66 22,60 22,48"/>
+          <polygon points="68,42 78,48 78,60 68,66 58,60 58,48"/>
+          <polygon points="50,58 60,64 60,76 50,82 40,76 40,64"/>
+        </g>
+        <circle cx="50" cy="38" r="8" fill="#d23a2e"/>
+        <circle cx="47" cy="35" r="2.6" fill="#ffb3a3"/>
+        <rect x="61" y="47" width="14" height="14" rx="3" fill="#2a64d0"/>
+        <circle cx="50" cy="70" r="8" fill="#d23a2e"/>
+        <circle cx="47" cy="67" r="2.6" fill="#ffb3a3"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <div id="hud" class="hidden" aria-live="polite">
+      <span id="hud-turn" class="chip turn"></span>
+      <span id="hud-stones" class="chip"></span>
+      <span id="hud-size" class="chip"></span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="stage" class="hidden" aria-label="Hex board">
+      <p id="result" aria-live="polite"></p>
+      <div id="board-wrap">
+        <svg id="board-bg" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <div id="board" role="group" aria-label="Hex cells"></div>
+      </div>
+      <div id="thinkbar" class="hidden" aria-hidden="true"><div id="thinkfill"></div></div>
+      <div id="controls">
+        <button id="btn-undo" class="pp-btn small" type="button">Undo</button>
+        <button id="btn-hint" class="pp-btn small" type="button">Hint</button>
+        <button id="btn-resign" class="pp-btn small danger" type="button">Resign</button>
+      </div>
+    </section>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hex"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Hex</h1>
+            <p class="pp-start-lead">Red ● joins the two red edges, Blue ■ joins the two blue edges. Someone always connects: there are no draws.</p>
+          </div>
+        </header>
+        <div id="size-row">
+          <span class="pp-label" id="size-label">Board</span>
+          <div class="pp-seg" role="group" aria-labelledby="size-label">
+            <button class="seg-btn size" type="button" data-size="0">7 × 7 · quick</button>
+            <button class="seg-btn size" type="button" data-size="1">9 × 9 · balanced</button>
+            <button class="seg-btn size" type="button" data-size="2">11 × 11 · classic</button>
+          </div>
+          <button id="btn-continue" class="pp-btn hidden" type="button">Continue game</button>
+        </div>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><g fill="#d8a870" stroke="#7a4a1e" stroke-width="1.6"><polygon points="80,20 92,27 92,41 80,48 68,41 68,27"/><polygon points="56,38 68,45 68,59 56,66 44,59 44,45"/><polygon points="104,38 116,45 116,59 104,66 92,59 92,45"/></g><circle cx="80" cy="34" r="9" fill="#d23a2e"/><rect x="96" y="44" width="16" height="16" rx="3" fill="#2a64d0"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#2a1d14"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">A Monte Carlo opponent that simulates thousands of random games per move.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="1">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Hard</button>
+            </div>
+            <div class="pp-seg" role="group" aria-label="Your colour">
+              <button class="seg-btn col" type="button" data-color="0">● Red first</button>
+              <button class="seg-btn col" type="button" data-color="1">■ Blue second</button>
+              <button class="seg-btn col" type="button" data-color="2">Alternate</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="56" cy="45" r="12" fill="#d23a2e"/><text x="56" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">1</text><rect x="92" y="33" width="24" height="24" rx="5" fill="#2a64d0"/><text x="104" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">Red and Blue take turns on one device.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="80" cy="45" r="12" fill="#d23a2e"/><circle cx="76" cy="41" r="4" fill="#ffb3a3"/><path d="M64 18a22 22 0 0 1 32 0M70 24a13 13 0 0 1 20 0" fill="none" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host picks the board size.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hex"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Hex</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the top and bottom edges, Blue the left and right edges. The first player to complete an unbroken chain between their two sides wins.", "controls": [{"input": "Tap a cell", "action": "Place a stone"}, {"input": "Arrow keys + Enter", "action": "Choose and place with the keyboard"}, {"input": "Undo button", "action": "Take back your last move"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Start near the centre: it reaches every edge.", "Two stones with two shared empty neighbours (a bridge) cannot be cut.", "Blocking from a distance works better than placing stones right next to the opponent.", "Playing first is a big advantage, so try Blue for an extra challenge."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
