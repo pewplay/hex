@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Hex",
-  "description": "Play Hex, the classic connection board game, against a Monte Carlo CPU on 7×7, 9×9 or 11×11 boards. Free strategy game in your browser.",
-  "about": "Hex is a beautifully simple strategy game invented in the 1940s and loved by mathematicians ever since. The board is a rhombus of hexagonal cells carved into a wooden plank, with red edges at the top and bottom and blue edges on the left and right. Players take turns placing a glass stone in any empty cell.\n\nRed wins by building an unbroken chain of stones from the top edge to the bottom edge, and Blue by joining left and right. Because of the hexagonal grid, one player must always succeed, so a game of Hex can never end in a draw. Blocking your opponent and connecting your own sides turn out to be the same thing.\n\nThe CPU opponent plays out thousands of random games in its head before every move and picks the cells that win most often. Choose a small board for quick tactical games or the classic eleven by eleven tournament board, and play first as Red or second as Blue.",
-  "howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the top and bottom edges, Blue the left and right edges. The first player to complete an unbroken chain between their two sides wins.",
+  "description": "Play Hex, the classic connection board game, against a Monte Carlo CPU, a friend on one device or online, on 7×7, 9×9 or 11×11 boards. Free strategy game in your browser.",
+  "about": "Hex is a beautifully simple strategy game invented in the 1940s and loved by mathematicians ever since. The board is a rhombus of hexagonal cells carved into a wooden plank, with red edges on two opposite sides and blue edges on the other two. Players take turns placing a stone in any empty cell.\n\nRed wins by building an unbroken chain of stones between the two red edges, and Blue by joining the blue edges. Because of the hexagonal grid, one player must always succeed, so a game of Hex can never end in a draw. Blocking your opponent and connecting your own sides turn out to be the same thing.\n\nThe CPU opponent plays out thousands of random games in its head before every move and picks the cells that win most often. Choose a small board for quick tactical games or the classic eleven by eleven tournament board, play first as Red or second as Blue, challenge a friend on the same device, or play online with a code.",
+  "howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the two red edges, Blue the two blue edges. The first player to complete an unbroken chain between their two sides wins. Play against the computer, a friend on one device, or online.",
   "controls": [
     {
       "input": "Tap a cell",
@@ -14,8 +14,12 @@
       "action": "Choose and place with the keyboard"
     },
     {
-      "input": "Undo button",
-      "action": "Take back your last move"
+      "input": "Undo button / Z",
+      "action": "Take back your last move (not online)"
+    },
+    {
+      "input": "Hint button / H",
+      "action": "Ask the Monte Carlo brain for a suggestion"
     },
     {
       "input": "Esc / P",
@@ -26,7 +30,7 @@
     "Start near the centre: it reaches every edge.",
     "Two stones with two shared empty neighbours (a bridge) cannot be cut.",
     "Blocking from a distance works better than placing stones right next to the opponent.",
-    "Playing first is a big advantage, so try Blue for an extra challenge."
+    "Playing first is a big advantage, so try Blue for an extra challenge, or use Alternate."
   ],
   "faq": [
     {
@@ -40,6 +44,10 @@
     {
       "question": "How does the CPU decide its moves?",
       "answer": "It simulates thousands of random games from the current position and plays the cell that leads to victory most often."
+    },
+    {
+      "question": "Can I play Hex with a friend?",
+      "answer": "Yes: two players can share one device, or play online with a room code or a quick match. The host chooses the board size and colours swap in a rematch."
     }
   ],
   "category": "Board",
@@ -48,16 +56,18 @@
     "connection game",
     "strategy",
     "board game",
-    "abstract"
+    "abstract",
+    "multiplayer",
+    "two player"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
