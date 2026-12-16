@@ -6,7 +6,7 @@ Play Hex, the classic connection board game, against a Monte Carlo CPU, a friend
 
 ## How to play
 
-Tap an empty cell to place a stone of your colour. Red tries to connect the two red edges, Blue the two blue edges. The first player to complete an unbroken chain between their two sides wins. Play against the computer, a friend on one device, or online.
+Tap an empty cell to place a stone of your colour. Red tries to connect the two red edges, Blue the two blue edges. The first player to complete an unbroken chain between their two sides wins. Play against the computer, a friend on one device, or online (ping sits bottom-left).
 
 | Input | Action |
 |---|---|
@@ -14,7 +14,8 @@ Tap an empty cell to place a stone of your colour. Red tries to connect the two 
 | Arrow keys + Enter | Choose and place with the keyboard |
 | Undo button / Z | Take back your last move (not online) |
 | Hint button / H | Ask the Monte Carlo brain for a suggestion |
-| Esc / P | Pause |
+| Esc / P | Pause (Esc exits fullscreen first) |
+| Red button, top-right | Fullscreen |
 
 ## Run it locally
 

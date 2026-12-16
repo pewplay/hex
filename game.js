@@ -7,6 +7,9 @@
 //  with the common lobby. Turn-based with no move clock, so no
 //  pewplay-net.js, no latency rule 4a and no lag-test: the host
 //  arbitrates every move and broadcasts the authoritative board.
+//  Zero-bar HUD: mode top-left, big Red/Blue stone scoreboard
+//  top-centre, red fullscreen + pause/sound top-right (also in the
+//  menu), mini ping bottom-left (online only, ping/pong messages).
 //  Old save keys kept: hex:size, hex:level, hex:side, hex:played,
 //  hex:wins, hex:win<sizeIdx><level>, hex:muted (JSON).
 // ================================================================
@@ -187,10 +190,12 @@
   /* ENGINE END */
 
   function $(id) { return document.getElementById(id); }
-  var startEl = $('start'), stageEl = $('stage'), hudEl = $('hud'), boardEl = $('board');
+  var startEl = $('start'), stageEl = $('stage'), hudEl = $('hud-mode'), boardEl = $('board');
+  var scoreEl = $('scoreboard'), pingEl = $('ping'), pingMs = $('ping-ms'), btnFs = $('btn-fullscreen');
   var boardWrap = $('board-wrap'), boardBg = $('board-bg');
   var resultEl = $('result'), recordEl = $('record'), overlayEl = $('overlay');
-  var hudTurn = $('hud-turn'), hudStones = $('hud-stones'), hudSize = $('hud-size');
+  var hudTurn = $('hud-turn'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  var sbRed = $('sb-count-red'), sbBlue = $('sb-count-blue');
   var undoBtn = $('btn-undo'), hintBtn = $('btn-hint'), resignBtn = $('btn-resign');
   var continueBtn = $('btn-continue'), thinkbar = $('thinkbar'), thinkfill = $('thinkfill');
 
@@ -210,6 +215,7 @@
   var timers = [], counted = false, hintAt = -1, resignArmed = false;
   var thinkJob = null;        // {T, kind: 'cpu'|'hint', delay}
   var lastPeerSeen = 0, lastPeerBeat = 0, beatTimer = 0, waitingShown = false, hiddenSince = 0;
+  var pingRtt = null, pingTimer = 0;
   var primaryFn = null, secondaryFn = null;
   var cells = [], builtN = 0, portrait = false;
 
@@ -345,7 +351,7 @@
     boardBg.setAttribute('viewBox', '0 0 ' + vbW + ' ' + vbH);
     boardBg.innerHTML =
       '<polygon points="' + P.map(function (p) { return p.x + ',' + p.y; }).join(' ') +
-      '" fill="#8a5a2e" stroke="rgba(60,32,8,.7)" stroke-width="3"/>' +
+      '" fill="#d9a45f" stroke="rgba(90,52,16,.65)" stroke-width="3"/>' +
       '<polygon points="' + P.map(function (p) { return p.x + ',' + p.y; }).join(' ') +
       '" fill="none" stroke="rgba(255,230,190,.16)" stroke-width="10"/>' +
       line(off(tl, -k * 0.3, -k), off(tr, k * 0.6, -k), '#c8332a', false) +
@@ -414,16 +420,17 @@
     var mine = myTurn();
     hudTurn.textContent = v.over
       ? colorName(v.winner) + ' ' + mark(v.winner) + ' wins'
-      : mode === 'duo'
-        ? colorName(v.turn) + ' ' + mark(v.turn) + ' to play'
-        : mine ? 'Your turn · ' + colorName(v.turn) + ' ' + mark(v.turn)
-        : mode === 'cpu' ? 'Computer · ' + colorName(v.turn) + ' ' + mark(v.turn)
-        : 'Rival · ' + colorName(v.turn) + ' ' + mark(v.turn);
-    hudTurn.className = 'chip turn ' + ((v.over ? v.winner : v.turn) === RED ? 'red' : 'blue');
+      : mode === 'duo' ? colorName(v.turn) + ' ' + mark(v.turn) + ' to play'
+      : mine ? 'Your turn · ' + colorName(v.turn) + ' ' + mark(v.turn)
+      : mode === 'cpu' ? 'Computer · ' + colorName(v.turn) + ' ' + mark(v.turn)
+      : 'Rival · ' + colorName(v.turn) + ' ' + mark(v.turn);
+    scoreEl.className = 'turn-' + ((v.over ? v.winner : v.turn) === RED ? 'red' : 'blue');
     var reds = 0, blues = 0;
     v.board.forEach(function (x) { if (x === RED) reds++; else if (x === BLUE) blues++; });
-    hudStones.textContent = '● ' + reds + ' · ■ ' + blues;
-    hudSize.textContent = v.n + '×' + v.n + (mode === 'cpu' ? ' · CPU ' + LEVELS[level].label : '');
+    sbRed.textContent = reds; sbBlue.textContent = blues;
+    hudModeName.textContent = mode === 'cpu' ? 'vs Computer' : mode === 'duo' ? '2 players' : 'Online';
+    hudModeSub.textContent = v.n + '×' + v.n + (mode === 'cpu' ? ' · CPU ' + LEVELS[level].label
+      : mode === 'duo' ? ' · one device' : ' · you are ' + colorName(myColor()) + ' ' + mark(myColor()));
     var canAct = playing && !v.over && mine && !localLock;
     undoBtn.disabled = !(playing && !v.over && mode !== 'online' && history.length && (mode === 'duo' || mine));
     undoBtn.classList.toggle('hidden', mode === 'online');
@@ -434,6 +441,24 @@
     resignBtn.classList.toggle('armed', resignArmed);
     thinkbar.classList.toggle('hidden', !thinkJob);
     if (thinkJob) thinkfill.style.width = Math.round(100 * thinkJob.T.done / thinkJob.T.total) + '%';
+  }
+
+  /* ---------- mini ping, bottom-left, online only ---------- */
+  function updatePing() {
+    var show = playing && mode === 'online' && pingRtt != null;
+    pingEl.classList.toggle('hidden', !show);
+    if (show) {
+      var ms = Math.round(pingRtt);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 150 ? '' : ms <= 400 ? 'warn' : 'bad';
+    }
+  }
+  function pingSend(m) { if (room && !room.sendDirect(m, { reliable: true })) room.send(m.k, m); }
+  function pingReceive(m) {
+    if (!m || (m.k !== 'ping' && m.k !== 'pong')) return false;
+    if (m.k === 'ping') { pingSend({ k: 'pong', t: m.t }); return true; }
+    if (m.t) { var r = performance.now() - m.t; pingRtt = pingRtt == null ? r : pingRtt + (r - pingRtt) * 0.4; updatePing(); }
+    return true;
   }
 
   /* ---------- human input ---------- */
@@ -492,6 +517,7 @@
   document.addEventListener('keydown', function (e) {
     if (!playing) return;
     var v = view();
+    if (e.code === 'Escape' && fsElement()) return; // Esc exits fullscreen, no pause
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (panelOpen) { if (mode !== 'online') hidePanel(); }
       else pauseGame();
@@ -570,8 +596,8 @@
   function showStage() {
     startEl.classList.add('hidden');
     stageEl.classList.remove('hidden');
-    hudEl.classList.remove('hidden');
-    hidePanel();
+    hudEl.classList.remove('hidden'); scoreEl.classList.remove('hidden');
+    hidePanel(); updatePing();
   }
   function startLocal(m) {
     leaveOnline();
@@ -607,7 +633,7 @@
     leaveOnline();
     playing = false; paused = false; timers = []; thinkJob = null;
     hidePanel();
-    stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
+    stageEl.classList.add('hidden'); hudEl.classList.add('hidden'); scoreEl.classList.add('hidden'); updatePing();
     startEl.classList.remove('hidden');
     updateRecord(); updateContinue();
   }
@@ -686,6 +712,8 @@
     redSlot = 0; // host is Red in game one
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     store('played', (store('played') || 0) + 1);
+    hudModeName.textContent = 'Online';
+    hudModeSub.textContent = 'you are ' + colorName(myColor()) + ' ' + mark(myColor());
     showStage();
     if (r.isHost) {
       S = newState(SIZES[sizeIdx]);
@@ -700,7 +728,8 @@
       if (!m || m.mine) return;
       lastPeerSeen = performance.now();
       var d = m.d || m;
-      if (!d.k && m.type) d = { k: m.type, i: d.i };
+      if (!d.k && m.type) d = { k: m.type, i: d.i, t: d.t };
+      if (pingReceive(d)) return;
       hostReceive(d);
     }
     r.on('event', onMsg);
@@ -720,6 +749,7 @@
     showPanel('Online', 'Game over', text, 'Main menu', openMenu, 'Main menu', openMenu);
   }
   function leaveOnline() {
+    pingRtt = null; updatePing();
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
   }
 
@@ -757,6 +787,27 @@
     window.PewPlayLobby.open({ game: GAME_ID, max: 2, title: 'Play online', gameTitle: 'Hex', onReady: startOnline, onCancel: openMenu });
   });
   $('btn-pause').addEventListener('click', function (e) { e.currentTarget.blur(); pauseGame(); });
+  /* fullscreen: red button in-game and in the menu; hidden on iPhone
+     Safari (no element fullscreen) and if a request is refused. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var el = document.documentElement, pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   var soundBtn = $('btn-sound');
   function syncSound() {
     soundBtn.setAttribute('aria-pressed', String(!muted));
@@ -806,6 +857,8 @@
       }
     }
     if (mode === 'online' && room && playing) {
+      pingTimer -= dt;
+      if (pingTimer <= 0) { pingTimer = 2; pingSend({ k: 'ping', t: performance.now() }); }
       beatTimer -= dt;
       if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
       var v = view();

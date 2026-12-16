@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2a1d14">
+  <meta name="theme-color" content="#f6ecd9">
   <title>Hex</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -14,10 +14,10 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-hex" viewBox="0 0 100 100">
-        <rect x="2" y="2" width="96" height="96" rx="16" fill="#8a5a2e"/>
+        <rect x="2" y="2" width="96" height="96" rx="16" fill="#e3b877"/>
         <path d="M14 14h72M14 86h72" stroke="#c8332a" stroke-width="7" stroke-linecap="round"/>
         <path d="M14 14 30 86M86 14 70 86" stroke="#2a62c8" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 6"/>
-        <g fill="#d8a870" stroke="#7a4a1e" stroke-width="1.6">
+        <g fill="#f4ddae" stroke="#7a4a1e" stroke-width="1.6">
           <polygon points="50,26 60,32 60,44 50,50 40,44 40,32"/>
           <polygon points="32,42 42,48 42,60 32,66 22,60 22,48"/>
           <polygon points="68,42 78,48 78,60 68,66 58,60 58,48"/>
@@ -33,13 +33,28 @@
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-turn" class="chip turn"></span>
-      <span id="hud-stones" class="chip"></span>
-      <span id="hud-size" class="chip"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">vs Computer</div>
+      <div class="mode-sub" id="hud-mode-sub">9×9</div>
     </div>
 
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side red">
+        <div class="sb-name">Red ●</div>
+        <div class="sb-count" id="sb-count-red">0</div>
+      </div>
+      <div class="sb-mid"><span class="sb-rule">CONNECT YOUR EDGES</span><span id="hud-turn" aria-live="polite">Red to play</span></div>
+      <div class="sb-side blue">
+        <div class="sb-name">Blue ■</div>
+        <div class="sb-count" id="sb-count-blue">0</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
+
     <section id="stage" class="hidden" aria-label="Hex board">
+      <div class="tray tray-red" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="tray tray-blue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <p id="result" aria-live="polite"></p>
       <div id="board-wrap">
         <svg id="board-bg" aria-hidden="true" preserveAspectRatio="none"></svg>
@@ -54,6 +69,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -68,7 +86,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-hex"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Hex</h1>
-            <p class="pp-start-lead">Red ● joins the two red edges, Blue ■ joins the two blue edges. Someone always connects: there are no draws.</p>
+            <p class="pp-start-lead">Red ● joins the two red edges, Blue ■ joins the two blue edges. Someone always connects: there are no draws. Tap a cell to place a stone; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div id="size-row">
@@ -82,7 +100,7 @@
         </div>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><g fill="#d8a870" stroke="#7a4a1e" stroke-width="1.6"><polygon points="80,20 92,27 92,41 80,48 68,41 68,27"/><polygon points="56,38 68,45 68,59 56,66 44,59 44,45"/><polygon points="104,38 116,45 116,59 104,66 92,59 92,45"/></g><circle cx="80" cy="34" r="9" fill="#d23a2e"/><rect x="96" y="44" width="16" height="16" rx="3" fill="#2a64d0"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#2a1d14"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e3b877"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><g fill="#f4ddae" stroke="#7a4a1e" stroke-width="1.6"><polygon points="80,20 92,27 92,41 80,48 68,41 68,27"/><polygon points="56,38 68,45 68,59 56,66 44,59 44,45"/><polygon points="104,38 116,45 116,59 104,66 92,59 92,45"/></g><circle cx="80" cy="34" r="9" fill="#d23a2e"/><rect x="96" y="44" width="16" height="16" rx="3" fill="#2a64d0"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#2a1d14"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">A Monte Carlo opponent that simulates thousands of random games per move.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -98,15 +116,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="56" cy="45" r="12" fill="#d23a2e"/><text x="56" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">1</text><rect x="92" y="33" width="24" height="24" rx="5" fill="#2a64d0"/><text x="104" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e3b877"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="56" cy="45" r="12" fill="#d23a2e"/><text x="56" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">1</text><rect x="92" y="33" width="24" height="24" rx="5" fill="#2a64d0"/><text x="104" y="50" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">Red and Blue take turns on one device.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#8a5a2e"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="80" cy="45" r="12" fill="#d23a2e"/><circle cx="76" cy="41" r="4" fill="#ffb3a3"/><path d="M64 18a22 22 0 0 1 32 0M70 24a13 13 0 0 1 20 0" fill="none" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e3b877"/><path d="M18 10h124M18 80h124" stroke="#c8332a" stroke-width="8" stroke-linecap="round"/><path d="M18 10 42 80M142 10 118 80" stroke="#2a62c8" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 7"/><circle cx="80" cy="45" r="12" fill="#d23a2e"/><circle cx="76" cy="41" r="4" fill="#ffb3a3"/><path d="M64 18a22 22 0 0 1 32 0M70 24a13 13 0 0 1 20 0" fill="none" stroke="#fff3e0" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host picks the board size.</p>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host picks the board size, colours swap in a rematch, and ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
