@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Hex",
-  "description": "Play Hex, the classic connection board game, against a Monte Carlo CPU, a friend on one device or online, on 7×7, 9×9 or 11×11 boards. Free strategy game in your browser.",
+  "description": "Play Hex, the classic connection board game, against a Monte Carlo CPU, a friend on one device or online, on 7×7, 9×9 or 11×11 boards. Free in your browser.",
   "about": "Hex is a beautifully simple strategy game invented in the 1940s and loved by mathematicians ever since. The board is a rhombus of hexagonal cells carved into a wooden plank, with red edges on two opposite sides and blue edges on the other two. Players take turns placing a stone in any empty cell.\n\nRed wins by building an unbroken chain of stones between the two red edges, and Blue by joining the blue edges. Because of the hexagonal grid, one player must always succeed, so a game of Hex can never end in a draw. Blocking your opponent and connecting your own sides turn out to be the same thing.\n\nThe CPU opponent plays out thousands of random games in its head before every move and picks the cells that win most often. Choose a small board for quick tactical games or the classic eleven by eleven tournament board, play first as Red or second as Blue, challenge a friend on the same device, or play online with a code.",
   "howToPlay": "Tap an empty cell to place a stone of your colour. Red tries to connect the two red edges, Blue the two blue edges. The first player to complete an unbroken chain between their two sides wins. Play against the computer, a friend on one device, or online.",
   "controls": [
