@@ -51,8 +51,8 @@ const logs = [];
 
   const info = async p => p.evaluate(() => ({
     hudTurn: document.getElementById('hud-turn').textContent,
-    hudStones: document.getElementById('hud-stones').textContent,
-    hudSize: document.getElementById('hud-size').textContent,
+    hudStones: '● ' + document.getElementById('sb-count-red').textContent + ' · ■ ' + document.getElementById('sb-count-blue').textContent,
+    hudSize: document.getElementById('hud-mode-sub').textContent,
     result: document.getElementById('result').textContent,
     red: document.querySelectorAll('#board .cell.red').length,
     blue: document.querySelectorAll('#board .cell.blue').length,
@@ -61,12 +61,13 @@ const logs = [];
     panel: !document.getElementById('overlay').classList.contains('hidden'),
     ovText: document.getElementById('ov-text').textContent,
     primary: document.getElementById('ov-primary').textContent,
+    ping: document.getElementById('ping').classList.contains('hidden') ? '' : document.getElementById('ping-ms').textContent,
   }));
   const show = async label => console.log(label, 'HOST', JSON.stringify(await info(host)), 'GUEST', JSON.stringify(await info(guest)));
   await show('join');
   const j = await info(guest);
   const joinOk = j.cells === 49 && j.red === 0 && j.blue === 0 && /Rival/.test(j.hudTurn)
-    && /Red/.test(j.hudTurn) && /● 0 · ■ 0/.test(j.hudStones) && /7×7/.test(j.hudSize);
+    && /Red/.test(j.hudTurn) && /● 0 · ■ 0/.test(j.hudStones) && /7×7/.test(j.hudSize) && /\d+ ms/.test(j.ping);
   console.log('join ok', joinOk);
 
   async function waitFor(fn, label, timeout = 15000) {

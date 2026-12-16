@@ -23,7 +23,11 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc exits fullscreen first)"
+    },
+    {
+      "input": "Red button, top-right",
+      "action": "Fullscreen"
     }
   ],
   "tips": [
@@ -47,7 +51,7 @@
     },
     {
       "question": "Can I play Hex with a friend?",
-      "answer": "Yes: two players can share one device, or play online with a room code or a quick match. The host chooses the board size and colours swap in a rematch."
+      "answer": "Yes: two players can share one device, or play online with a room code or a quick match. The host chooses the board size, colours swap in a rematch, and ping sits bottom-left."
     }
   ],
   "category": "Board",
